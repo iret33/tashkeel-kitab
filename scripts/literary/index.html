@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تشكيل النصوص العربية</title>
+<style>
+@font-face{font-family:Kitab;src:url(/kitab.woff2)}
+body{background:#f5f2e9;color:#143e38;font:18px/1.8 system-ui;margin:6vh auto;width:min(90%,850px)}
+h1{font:44px Kitab;margin:0}textarea{display:block;width:100%;box-sizing:border-box;background:#fffefa;color:#183530;border:1px solid #b3bbaa;border-radius:12px;margin:8px 0 18px;padding:18px;font:28px/2 Kitab;resize:vertical}
+button{font:inherit;background:#115749;color:white;border:0;border-radius:9px;padding:7px 28px;cursor:pointer}button:disabled{opacity:.5}
+section{margin-top:28px;border-top:2px solid #ba9556;padding-top:16px}small{color:#48675e}
+</style>
+<h1>تشكيل النصوص العربية</h1>
+<p>أدخل النصّ مع ما تريد الاحتفاظ به من حركات. تتمّ المعالجة على جهازك.</p>
+<label for="src">النص الأصلي</label>
+<textarea id="src" rows="3" maxlength="10000">الحمد لله الذي لا يبلغ مدحته القائلون</textarea>
+<label><input type="checkbox" id="literary" checked> استخدام معجم الأدعية والأدب</label><br>
+<button id="run">تشكيل النص</button> <span role="status" id="msg"></span>
+<section><label for="out">النص المشكول</label>
+<textarea id="out" rows="3" readonly></textarea>
+<button id="copy">نسخ النص</button>
+<p><small>التشكيل آليّ وقد يخطئ. راجع النصوص الدينية مع مصدر موثوق قبل نشرها.</small></p></section>
+<script>
+const src=document.querySelector('#src'),out=document.querySelector('#out'),run=document.querySelector('#run'),msg=document.querySelector('#msg');
+run.onclick=async()=>{
+ if(!src.value.trim())return;
+ run.disabled=true;msg.textContent='جارٍ التشكيل…';out.value='';
+ try{const r=await fetch(document.querySelector('#literary').checked?'/mark':'/base',{method:'POST',body:src.value});
+ if(!r.ok)throw Error();out.value=await r.text();msg.textContent='تمّ التشكيل'}
+ catch{msg.textContent='تعذّرت المعالجة. تحقق من تشغيل البرنامج.'}
+ finally{run.disabled=false}
+};
+document.querySelector('#copy').onclick=async()=>{if(out.value){await navigator.clipboard.writeText(out.value);msg.textContent='تمّ النسخ'}};
+</script></html>
